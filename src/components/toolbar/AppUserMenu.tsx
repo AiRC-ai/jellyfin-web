@@ -8,12 +8,13 @@ import Logout from '@mui/icons-material/Logout';
 import PhonelinkLock from '@mui/icons-material/PhonelinkLock';
 import Settings from '@mui/icons-material/Settings';
 import Storage from '@mui/icons-material/Storage';
+import ViewSidebar from '@mui/icons-material/ViewSidebar';
 import Divider from '@mui/material/Divider';
 import ListItemIcon from '@mui/material/ListItemIcon';
 import ListItemText from '@mui/material/ListItemText';
 import Menu, { MenuProps } from '@mui/material/Menu';
 import MenuItem from '@mui/material/MenuItem';
-import React, { FC, useCallback } from 'react';
+import React, { FC, useCallback, useState } from 'react';
 import { Link } from 'react-router-dom';
 
 import { appHost } from 'components/apphost';
@@ -23,6 +24,8 @@ import { useQuickConnectEnabled } from 'hooks/useQuickConnect';
 import globalize from 'lib/globalize';
 import shell from 'scripts/shell';
 import Dashboard from 'utils/dashboard';
+
+import NavigationSettingsDialog from '../../apps/modern/components/AppToolbar/NavigationSettingsDialog';
 
 export const ID = 'app-user-menu';
 
@@ -37,6 +40,7 @@ const AppUserMenu: FC<AppUserMenuProps> = ({
 }) => {
     const { user } = useApi();
     const { data: isQuickConnectEnabled } = useQuickConnectEnabled();
+    const [ isNavigationDialogOpen, setIsNavigationDialogOpen ] = useState(false);
 
     const onDownloadManagerClick = useCallback(() => {
         shell.openDownloadManager();
@@ -60,6 +64,11 @@ const AppUserMenu: FC<AppUserMenuProps> = ({
 
     const onSelectServerClick = useCallback(() => {
         Dashboard.selectServer();
+        onMenuClose();
+    }, [ onMenuClose ]);
+
+    const onCustomizeNavigationClick = useCallback(() => {
+        setIsNavigationDialogOpen(true);
         onMenuClose();
     }, [ onMenuClose ]);
 
@@ -101,6 +110,14 @@ const AppUserMenu: FC<AppUserMenuProps> = ({
                 </ListItemIcon>
                 <ListItemText>
                     {globalize.translate('Settings')}
+                </ListItemText>
+            </MenuItem>
+            <MenuItem onClick={onCustomizeNavigationClick}>
+                <ListItemIcon>
+                    <ViewSidebar />
+                </ListItemIcon>
+                <ListItemText>
+                    {globalize.translate('HeaderEditNavigation')}
                 </ListItemText>
             </MenuItem>
 
@@ -201,6 +218,11 @@ const AppUserMenu: FC<AppUserMenuProps> = ({
                     {globalize.translate('ButtonSignOut')}
                 </ListItemText>
             </MenuItem>
+
+            <NavigationSettingsDialog
+                open={isNavigationDialogOpen}
+                onClose={() => setIsNavigationDialogOpen(false)}
+            />
 
             {appHost.supports(AppFeature.ExitMenu) && ([
                 <Divider key='exit-menu-divider' />,

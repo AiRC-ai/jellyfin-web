@@ -17,6 +17,7 @@ import { isDetailsPath, isLibraryPath } from 'apps/modern/features/libraries/uti
 import { appRouter } from 'components/router/appRouter';
 import { useUserViews } from 'hooks/api/useUserViews';
 import { useApi } from 'hooks/useApi';
+import { useSidebarCustomization } from 'hooks/useSidebarCustomization';
 import useCurrentTab from 'hooks/useCurrentTab';
 import { useWebConfig } from 'hooks/useWebConfig';
 import globalize from 'lib/globalize';
@@ -76,11 +77,12 @@ const UserViewNav = () => {
         data: userViews,
         isPending
     } = useUserViews({ userId: user?.Id });
+    const { visibleViews } = useSidebarCustomization(userViews?.Items || []);
 
     const navItems = useMemo(() => [
         ...(menuLinks || []),
-        ...(userViews?.Items || [])
-    ], [ menuLinks, userViews ]);
+        ...visibleViews
+    ], [ menuLinks, visibleViews ]);
 
     const {
         data: ancestors
@@ -116,8 +118,8 @@ const UserViewNav = () => {
     }, []);
 
     const currentUserView = useMemo(() => (
-        getCurrentUserView(userViews?.Items, location.pathname, libraryId || ancestorLibraryId, collectionType, activeTab)
-    ), [ activeTab, collectionType, libraryId, ancestorLibraryId, location.pathname, userViews ]);
+        getCurrentUserView(visibleViews, location.pathname, libraryId || ancestorLibraryId, collectionType, activeTab)
+    ), [ activeTab, collectionType, libraryId, ancestorLibraryId, location.pathname, visibleViews ]);
 
     if (isPending) return null;
 

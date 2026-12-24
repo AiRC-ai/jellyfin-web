@@ -15,6 +15,7 @@ import ListItemLink from 'components/ListItemLink';
 import { appRouter } from 'components/router/appRouter';
 import { useUserViews } from 'hooks/api/useUserViews';
 import { useApi } from 'hooks/useApi';
+import { useSidebarCustomization } from 'hooks/useSidebarCustomization';
 import { useWebConfig } from 'hooks/useWebConfig';
 import globalize from 'lib/globalize';
 
@@ -26,6 +27,7 @@ const MainDrawerContent = () => {
     const location = useLocation();
     const { data: userViewsData } = useUserViews({ userId: user?.Id });
     const userViews = userViewsData?.Items || [];
+    const { visibleViews } = useSidebarCustomization(userViews);
     const webConfig = useWebConfig();
 
     const isHomeSelected = location.pathname === '/home' && (!location.search || location.search === '?tab=0');
@@ -94,7 +96,7 @@ const MainDrawerContent = () => {
                             </ListSubheader>
                         }
                     >
-                        {userViews.map(view => (
+                        {visibleViews.map(view => (
                             <ListItem key={view.Id} disablePadding>
                                 <ListItemLink
                                     to={appRouter.getRouteUrl(view, { context: view.CollectionType }).substring(1)}
@@ -106,6 +108,14 @@ const MainDrawerContent = () => {
                                 </ListItemLink>
                             </ListItem>
                         ))}
+                        {visibleViews.length === 0 && (
+                            <ListItem>
+                                <ListItemText
+                                    primary={globalize.translate('MessageAllLibrariesHidden')}
+                                    slotProps={{ primary: { variant: 'body2' } }}
+                                />
+                            </ListItem>
+                        )}
                     </List>
                 </>
             )}

@@ -711,6 +711,16 @@
 .layout-mobile .mainDetailButtons {
     margin-top: 1em;
     margin-bottom: 0.5em;
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    overflow-x: auto;
+    padding-bottom: 0.35em;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+
+    &::-webkit-scrollbar {
+        display: none;
+    }
 }
 
 .layout-mobile [dir="ltr"] .mainDetailButtons {
@@ -1487,4 +1497,9 @@ div:not(.sectionTitleContainer-cards) > .sectionTitle-cards {
 .lyricsLineContainer {
     margin: 0;
     width: fit-content;
+}
+
+/* Keep every detail action reachable on phones/tablets instead of clipping the row (#7935). */
+.layout-mobile .mainDetailButtons > .detailButton {
+    flex: 0 0 auto;
 }
