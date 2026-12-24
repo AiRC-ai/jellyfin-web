@@ -1,6 +1,5 @@
 import Cloud from '@mui/icons-material/Cloud';
 import Lan from '@mui/icons-material/Lan';
-import People from '@mui/icons-material/People';
 import PlayCircleOutline from '@mui/icons-material/PlayCircleOutline';
 import Speed from '@mui/icons-material/Speed';
 import Sync from '@mui/icons-material/Sync';
@@ -36,12 +35,6 @@ const SessionsSummaryStrip = () => {
                         color='primary'
                         icon={<PlayCircleOutline />}
                         label={globalize.translate('LabelStreamsPlaying', summary.streamCount)}
-                    />
-                    <Chip
-                        size='small'
-                        variant='outlined'
-                        icon={<People />}
-                        label={globalize.translate('LabelViewersWatching', summary.userCount)}
                     />
                     {summary.directCount > 0 && (
                         <Chip

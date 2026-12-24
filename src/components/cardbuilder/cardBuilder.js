@@ -374,9 +374,19 @@ function getTimeLeftBadgeHtml(item) {
     const remaining = item.RunTimeTicks - position;
     if (remaining <= 0) return '';
 
-    return '<div class="cardOverlayBadge">'
-        + '<span class="material-icons" aria-hidden="true">schedule</span>'
-        + escapeHtml(globalize.translate('LabelTimeLeft', formatDurationShort(remaining)))
+    const pct = Math.min(100, Math.max(0, (position / item.RunTimeTicks) * 100));
+    const radius = 8;
+    const circumference = 2 * Math.PI * radius;
+    const dashOffset = circumference * (1 - (pct / 100));
+    const timeLeft = globalize.translate('LabelTimeLeft', formatDurationShort(remaining));
+
+    return '<div class="cardOverlayBadge" title="' + escapeHtml(timeLeft) + '">'
+        + '<svg class="cardOverlayBadgeRing" viewBox="0 0 20 20" aria-hidden="true">'
+        + '<circle class="cardOverlayBadgeRingTrack" cx="10" cy="10" r="' + radius + '"></circle>'
+        + '<circle class="cardOverlayBadgeRingValue" cx="10" cy="10" r="' + radius + '" '
+        + 'stroke-dasharray="' + circumference + '" stroke-dashoffset="' + dashOffset + '"></circle>'
+        + '</svg>'
+        + '<span>' + escapeHtml(timeLeft) + '</span>'
         + '</div>';
 }
 

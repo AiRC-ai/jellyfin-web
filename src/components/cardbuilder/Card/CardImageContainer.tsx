@@ -1,4 +1,3 @@
-import Schedule from '@mui/icons-material/Schedule';
 import Box from '@mui/material/Box';
 import classNames from 'classnames';
 import React, { type FC } from 'react';
@@ -26,13 +25,35 @@ interface CardImageContainerProps {
 }
 
 const CardTimeLeftBadge: FC<{ item: ItemDto }> = ({ item }) => {
-    const remaining = (item.RunTimeTicks ?? 0) - (item.UserData?.PlaybackPositionTicks ?? 0);
+    const runtime = item.RunTimeTicks ?? 0;
+    const remaining = runtime - (item.UserData?.PlaybackPositionTicks ?? 0);
     if (remaining <= 0) return null;
 
+    const pct = Math.min(100, Math.max(0, ((runtime - remaining) / runtime) * 100));
+    const radius = 8;
+    const circumference = 2 * Math.PI * radius;
+    const dashOffset = circumference * (1 - (pct / 100));
+    const timeLeft = globalize.translate('LabelTimeLeft', formatDurationShort(remaining));
+
     return (
-        <Box className='cardOverlayBadge'>
-            <Schedule sx={{ fontSize: '1em' }} />
-            {globalize.translate('LabelTimeLeft', formatDurationShort(remaining))}
+        <Box className='cardOverlayBadge' title={timeLeft}>
+            <Box
+                component='svg'
+                className='cardOverlayBadgeRing'
+                viewBox='0 0 20 20'
+                aria-hidden='true'
+            >
+                <circle className='cardOverlayBadgeRingTrack' cx='10' cy='10' r={radius} />
+                <circle
+                    className='cardOverlayBadgeRingValue'
+                    cx='10'
+                    cy='10'
+                    r={radius}
+                    strokeDasharray={circumference}
+                    strokeDashoffset={dashOffset}
+                />
+            </Box>
+            <span>{timeLeft}</span>
         </Box>
     );
 };

@@ -55,10 +55,28 @@
     position: absolute;
     bottom: 0.55em;
     left: 0.55em;
-    width: 4.2em;
-    height: 1.1em;
-    border-radius: 0.3em;
-    background: rgba(255, 255, 255, 0.12);
+    display: flex;
+    align-items: center;
+    gap: 0.3em;
+    padding: 0.2em 0.5em 0.2em 0.3em;
+    border-radius: 0.4em;
+    background: rgba(255, 255, 255, 0.1);
+
+    &::before {
+        content: '';
+        width: 1.2em;
+        height: 1.2em;
+        border-radius: 50%;
+        border: 2px solid rgba(255, 255, 255, 0.18);
+    }
+
+    &::after {
+        content: '';
+        width: 3.5em;
+        height: 0.55em;
+        border-radius: 0.2em;
+        background: rgba(255, 255, 255, 0.14);
+    }
 }
 
 .homeSectionSkeletonLine {
