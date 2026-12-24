@@ -59,7 +59,9 @@ const SessionsSummaryStrip = () => {
                             color='success'
                             variant='outlined'
                             icon={<Lan />}
-                            label={globalize.translate('LabelLocalStreams', summary.localCount)}
+                            label={summary.localBitrateLabel ?
+                                globalize.translate('LabelLocalStreamsBandwidth', summary.localCount, summary.localBitrateLabel) :
+                                globalize.translate('LabelLocalStreams', summary.localCount)}
                         />
                     )}
                     {summary.remoteCount > 0 && (
@@ -68,25 +70,9 @@ const SessionsSummaryStrip = () => {
                             color='info'
                             variant='outlined'
                             icon={<Cloud />}
-                            label={globalize.translate('LabelRemoteStreams', summary.remoteCount)}
-                        />
-                    )}
-                    {summary.localBitrateLabel && (
-                        <Chip
-                            size='small'
-                            color='success'
-                            variant='outlined'
-                            icon={<Speed />}
-                            label={globalize.translate('LabelLocalBandwidth', summary.localBitrateLabel)}
-                        />
-                    )}
-                    {summary.remoteBitrateLabel && (
-                        <Chip
-                            size='small'
-                            color='info'
-                            variant='outlined'
-                            icon={<Speed />}
-                            label={globalize.translate('LabelRemoteBandwidth', summary.remoteBitrateLabel)}
+                            label={summary.remoteBitrateLabel ?
+                                globalize.translate('LabelRemoteStreamsBandwidth', summary.remoteCount, summary.remoteBitrateLabel) :
+                                globalize.translate('LabelRemoteStreams', summary.remoteCount)}
                         />
                     )}
                     {summary.unknownCount > 0 && (
