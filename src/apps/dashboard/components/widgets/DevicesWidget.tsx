@@ -2,6 +2,7 @@ import React from 'react';
 import globalize from 'lib/globalize';
 import Widget from './Widget';
 import DeviceCard from 'apps/dashboard/features/devices/components/DeviceCard';
+import SessionsSummaryStrip from 'apps/dashboard/features/sessions/components/SessionsSummaryStrip';
 import Stack from '@mui/material/Stack';
 import useLiveSessions from 'hooks/api/useLiveSessions';
 
@@ -13,6 +14,7 @@ const DevicesWidget = () => {
             title={globalize.translate('HeaderDevices')}
             href='/dashboard/devices'
         >
+            <SessionsSummaryStrip />
             <Stack direction='row' flexWrap='wrap' gap={2}>
                 {devices?.map(device => (
                     <DeviceCard

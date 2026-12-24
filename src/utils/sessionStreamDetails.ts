@@ -95,7 +95,7 @@ const resolutionName = (width?: number | null, height?: number | null) => {
     return undefined;
 };
 
-const bitrateName = (bitrate?: number | null) => {
+export const formatBitrate = (bitrate?: number | null) => {
     if (!bitrate || bitrate <= 0) return undefined;
     if (bitrate >= 1000000) return `${(bitrate / 1000000).toFixed(2)} Mbps`;
     return `${Math.round(bitrate / 1000)} kbps`;
@@ -235,7 +235,7 @@ const getVideoTrack = (stream: MediaStream, transcoding?: TranscodingInfo): Sess
         join(
             resolutionName(transcoding?.Width, transcoding?.Height),
             codecName(transcoding?.VideoCodec),
-            bitrateName(transcoding?.Bitrate)
+            formatBitrate(transcoding?.Bitrate)
         );
 
     return {
@@ -291,8 +291,8 @@ const getMetaLines = (
     const sourceBits = join(
         videoStream?.BitDepth ? `${videoStream.BitDepth}-bit` : undefined,
         framerateName(videoStream?.AverageFrameRate || videoStream?.RealFrameRate || videoStream?.ReferenceFrameRate),
-        bitrateName(videoStream?.BitRate),
-        audioStream?.BitRate ? `${bitrateName(audioStream.BitRate)} audio` : undefined
+        formatBitrate(videoStream?.BitRate),
+        audioStream?.BitRate ? `${formatBitrate(audioStream.BitRate)} audio` : undefined
     );
     if (sourceBits) meta.push(sourceBits);
 
