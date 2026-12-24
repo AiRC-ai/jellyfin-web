@@ -8,6 +8,7 @@ import AppBody from 'components/AppBody';
 import CustomCss from 'components/CustomCss';
 import OffsetAppBar from 'components/OffsetAppBar';
 import ThemeCss from 'components/ThemeCss';
+import { appRouter } from 'components/router/appRouter';
 import { useApi } from 'hooks/useApi';
 
 import AppToolbar from './components/AppToolbar';
@@ -44,6 +45,7 @@ export const Component = () => {
                 <StrictMode>
                     <OffsetAppBar dense>
                         <AppToolbar
+                            isBackButtonAvailable={appRouter.canGoBack(location.pathname)}
                             isDrawerAvailable={!isMediumScreen && isDrawerAvailable}
                             isDrawerOpen={isDrawerOpen}
                             onDrawerButtonClick={onToggleDrawer}

@@ -16,7 +16,6 @@ import PlayArrow from '@mui/icons-material/PlayArrow';
 import Pause from '@mui/icons-material/Pause';
 import Stop from '@mui/icons-material/Stop';
 import Info from '@mui/icons-material/Info';
-import LinearProgress from '@mui/material/LinearProgress';
 import IconButton from '@mui/material/IconButton';
 import SimpleAlert from 'components/SimpleAlert';
 import playMethodHelper from 'components/playback/playMethodHelper';
@@ -28,6 +27,7 @@ import InputDialog from 'components/InputDialog';
 import { useSendMessage } from '../../sessions/api/useSendMessage';
 import { useApi } from 'hooks/useApi';
 import getSessionStreamDetails from 'utils/sessionStreamDetails';
+import SessionProgressBar from './SessionProgressBar';
 import StreamDetailsOverlay from './StreamDetailsOverlay';
 
 type DeviceCardProps = {
@@ -347,23 +347,7 @@ const DeviceCard = ({ device }: DeviceCardProps) => {
                     </Stack>
                 </Stack>
             </CardMedia>
-            {(device.PlayState?.PositionTicks != null && device.NowPlayingItem?.RunTimeTicks != null) && (
-                <LinearProgress
-                    variant='buffer'
-                    value={(device.PlayState.PositionTicks / device.NowPlayingItem.RunTimeTicks) * 100}
-                    valueBuffer={device.TranscodingInfo?.CompletionPercentage || 0}
-                    sx={{
-                        '& .MuiLinearProgress-dashed': {
-                            animation: 'none',
-                            backgroundImage: 'none',
-                            backgroundColor: 'background.paper'
-                        },
-                        '& .MuiLinearProgress-bar2': {
-                            backgroundColor: '#dd4919'
-                        }
-                    }}
-                />
-            )}
+            <SessionProgressBar device={device} />
         </Card>
     );
 };

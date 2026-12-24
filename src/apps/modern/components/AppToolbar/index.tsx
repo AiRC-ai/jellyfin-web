@@ -6,6 +6,7 @@ import { appRouter, PUBLIC_PATHS } from 'components/router/appRouter';
 import BaseToolbar from 'components/toolbar/AppToolbar';
 import ServerButton from 'components/toolbar/ServerButton';
 
+import HomeButton from './HomeButton';
 import RemotePlayButton from './RemotePlayButton';
 import SyncPlayButton from './SyncPlayButton';
 import SearchButton from './SearchButton';
@@ -13,12 +14,14 @@ import StatusMenu from './StatusMenu';
 import UserViewNav from './userViews/UserViewNav';
 
 interface AppToolbarProps {
+    isBackButtonAvailable?: boolean
     isDrawerAvailable: boolean
     isDrawerOpen: boolean
     onDrawerButtonClick: (event: React.MouseEvent<HTMLElement>) => void
 }
 
 const AppToolbar: FC<AppToolbarProps> = ({
+    isBackButtonAvailable = false,
     isDrawerAvailable,
     isDrawerOpen,
     onDrawerButtonClick
@@ -28,9 +31,6 @@ const AppToolbar: FC<AppToolbarProps> = ({
     // The video osd does not show the standard toolbar
     if (location.pathname === '/video') return null;
 
-    // Only show the back button in apps when appropriate
-    const isBackButtonAvailable = window.NativeShell && appRouter.canGoBack(location.pathname);
-
     // Check if the current path is a public path to hide user content
     const isPublicPath = PUBLIC_PATHS.includes(location.pathname);
 
@@ -38,6 +38,7 @@ const AppToolbar: FC<AppToolbarProps> = ({
         <BaseToolbar
             buttons={!isPublicPath && (
                 <>
+                    <HomeButton />
                     <SyncPlayButton />
                     <RemotePlayButton />
                     <SearchButton />
@@ -47,7 +48,7 @@ const AppToolbar: FC<AppToolbarProps> = ({
             isDrawerAvailable={isDrawerAvailable}
             isDrawerOpen={isDrawerOpen}
             onDrawerButtonClick={onDrawerButtonClick}
-            isBackButtonAvailable={isBackButtonAvailable}
+            isBackButtonAvailable={isBackButtonAvailable || (!!window.NativeShell && appRouter.canGoBack(location.pathname))}
             isUserMenuAvailable={!isPublicPath}
             className='padded-left padded-right'
         >
