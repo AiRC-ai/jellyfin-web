@@ -593,6 +593,14 @@ function embed(options, self) {
     options.element.innerHTML = globalize.translateHtml(workingTemplate, 'core');
 
     options.element.querySelector('.viewOrderList').addEventListener('click', onSectionOrderListClick);
+    options.element.querySelector('.btnResetHomeSections').addEventListener('click', function () {
+        for (let i = 0; i < numConfigurableSections; i++) {
+            const select = options.element.querySelector(`#selectHomeSection${i + 1}`);
+            if (select) {
+                select.value = homeSections.getDefaultSection(i) || 'none';
+            }
+        }
+    });
     options.element.querySelector('form').addEventListener('submit', onSubmit.bind(self));
     options.element.addEventListener('change', onChange);
 

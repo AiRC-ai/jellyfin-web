@@ -566,7 +566,10 @@ function reloadFromItem(instance, page, params, item, user) {
 
     // Render the mobile header backdrop
     if (layoutManager.mobile) {
-        renderHeaderBackdrop(page, item, apiClient);
+        const hasHeaderBackdrop = renderHeaderBackdrop(page, item, apiClient);
+        page.classList.toggle('noHeaderBackdrop', !hasHeaderBackdrop);
+    } else {
+        page.classList.remove('noHeaderBackdrop');
     }
 
     renderBackdrop(page, item);
@@ -1855,6 +1858,17 @@ function renderSpecials(page, item, user) {
     });
 }
 
+function refreshPeopleScroller(container) {
+    const scroller = container.closest('emby-scroller');
+    if (!scroller) return;
+
+    requestAnimationFrame(() => {
+        if (scroller.reload) {
+            scroller.reload();
+        }
+    });
+}
+
 function renderCast(page, item, people) {
     if (!people.length) {
         page.querySelector('#castCollapsible').classList.add('hide');
@@ -1872,6 +1886,7 @@ function renderCast(page, item, people) {
             shape: 'overflowPortrait',
             imageBlurhashes: item.ImageBlurHashes
         });
+        refreshPeopleScroller(castContent);
     });
 }
 
@@ -1892,6 +1907,7 @@ function renderGuestCast(page, item, people) {
             shape: 'overflowPortrait',
             imageBlurhashes: item.ImageBlurHashes
         });
+        refreshPeopleScroller(guestCastContent);
     });
 }
 

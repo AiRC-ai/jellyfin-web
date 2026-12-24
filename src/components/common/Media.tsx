@@ -24,6 +24,7 @@ const Media: FC<MediaProps> = ({
     return imgUrl ? (
         <Image
             imgUrl={imgUrl}
+            alt={item.Name ?? ''}
             blurhash={blurhash}
             containImage={item.Type === BaseItemKind.TvChannel || imageType === ImageType.Logo}
         />

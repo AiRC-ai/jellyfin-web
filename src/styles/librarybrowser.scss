@@ -1503,3 +1503,8 @@ div:not(.sectionTitleContainer-cards) > .sectionTitle-cards {
 .layout-mobile .mainDetailButtons > .detailButton {
     flex: 0 0 auto;
 }
+
+/* Collapse the mobile header band when the item has no backdrop (#8935). */
+.layout-mobile .itemDetailPage.noHeaderBackdrop .itemBackdrop {
+    display: none;
+}

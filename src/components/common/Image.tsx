@@ -17,12 +17,14 @@ const imageStyle: React.CSSProperties = {
 
 interface ImageProps {
     imgUrl: string;
+    alt?: string;
     blurhash?: string;
     containImage: boolean;
 }
 
 const Image: FC<ImageProps> = ({
     imgUrl,
+    alt,
     blurhash,
     containImage
 }) => {
@@ -63,6 +65,7 @@ const Image: FC<ImageProps> = ({
             <LazyLoadImage
                 key={imgUrl}
                 src={imgUrl}
+                alt={alt}
                 style={{
                     ...imageStyle,
                     objectFit: containImage ? 'contain' : 'cover',

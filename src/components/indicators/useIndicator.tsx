@@ -14,6 +14,7 @@ import PhotoIcon from '@mui/icons-material/Photo';
 import classNames from 'classnames';
 
 import datetime from 'scripts/datetime';
+import globalize from 'lib/globalize';
 import itemHelper from 'components/itemHelper';
 import AutoTimeProgressBar from 'elements/emby-progressbar/AutoTimeProgressBar';
 
@@ -189,6 +190,7 @@ const useIndicator = (item: ItemDto) => {
                 className={progressBarClass}
                 variant='determinate'
                 value={pct}
+                aria-label={globalize.translate('LabelPlaybackProgress')}
                 sx={{
                     [`& .${linearProgressClasses.bar}`]: {
                         borderRadius: 5,

@@ -1,4 +1,5 @@
 import datetime from '../../scripts/datetime';
+import globalize from 'lib/globalize';
 import itemHelper from '../itemHelper';
 import '../../elements/emby-progressbar/emby-progressbar';
 import './indicators.scss';
@@ -16,7 +17,8 @@ export function getProgressHtml(pct, options) {
         containerClass += ' ' + options.containerClass;
     }
 
-    return '<div class="' + containerClass + '"><div class="itemProgressBarForeground" style="width:' + pct + '%;"></div></div>';
+    const roundedPct = Math.round(pct);
+    return '<div class="' + containerClass + '" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + roundedPct + '" aria-label="' + globalize.translate('LabelPlaybackProgress') + '"><div class="itemProgressBarForeground" style="width:' + pct + '%;"></div></div>';
 }
 
 function getAutoTimeProgressHtml(pct, options, isRecording, start, end) {

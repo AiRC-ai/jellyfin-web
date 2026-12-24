@@ -959,6 +959,7 @@
     "LabelServerName": "Server name",
     "LabelServerNameHelp": "This name will be used to identify the server and will default to the server's hostname.",
     "LabelServerVersion": "Server version",
+    "LabelResetHomeSections": "Reset sections to their default order",
     "LabelServerStatus": "Server status",
     "LabelSimultaneousConnectionLimit": "Simultaneous stream limit",
     "LabelSize": "Size",
