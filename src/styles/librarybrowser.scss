@@ -1508,3 +1508,7 @@ div:not(.sectionTitleContainer-cards) > .sectionTitle-cards {
 .layout-mobile .itemDetailPage.noHeaderBackdrop .itemBackdrop {
     display: none;
 }
+
+.btnWatchlist.watchlistButtonActive .detailButton-icon {
+    color: #00a4dc;
+}

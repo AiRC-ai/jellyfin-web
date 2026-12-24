@@ -1,6 +1,10 @@
 import type { AxiosRequestConfig } from 'axios';
+import { BaseItemKind } from '@jellyfin/sdk/lib/generated-client/models/base-item-kind';
 import { ImageType } from '@jellyfin/sdk/lib/generated-client/models/image-type';
 import { ItemFields } from '@jellyfin/sdk/lib/generated-client/models/item-fields';
+import { ItemSortBy } from '@jellyfin/sdk/lib/generated-client/models/item-sort-by';
+import { MediaType } from '@jellyfin/sdk/lib/generated-client/models/media-type';
+import { SortOrder } from '@jellyfin/sdk/lib/generated-client/models/sort-order';
 import { getShowApi } from '@jellyfin/sdk/lib/utils/api/show-api';
 import { getLibraryApi } from '@jellyfin/sdk/lib/utils/api/library-api';
 import { getLiveTvApi } from '@jellyfin/sdk/lib/utils/api/live-tv-api';
@@ -16,6 +20,124 @@ import type { ItemDto } from 'types/base/models/item-dto';
 type SectionWithItems = {
     section: Section;
     items: ItemDto[];
+};
+
+const fetchRediscoverItems = async (
+    api: NonNullable<JellyfinApiContext['api']>,
+    userId: string,
+    parentId: ParentId,
+    signal?: AbortSignal
+) => {
+    const cutoff = Date.now() - (30 * 24 * 60 * 60 * 1000);
+    const resumeResponse = await getLibraryApi(api).getResumeItems(
+        {
+            userId,
+            parentId: parentId ?? undefined,
+            mediaTypes: [MediaType.Video],
+            fields: [ItemFields.PrimaryImageAspectRatio],
+            enableUserData: true,
+            enableImages: false,
+            enableTotalRecordCount: false,
+            limit: 100
+        },
+        { signal }
+    );
+
+    const lastPlayedBySeries = new Map<string, number>();
+    for (const item of resumeResponse.data.Items ?? []) {
+        if (item.Type !== BaseItemKind.Episode || !item.SeriesId || !item.UserData?.LastPlayedDate) {
+            continue;
+        }
+
+        const playedAt = Date.parse(item.UserData.LastPlayedDate);
+        if (!Number.isFinite(playedAt) || playedAt > cutoff) {
+            continue;
+        }
+
+        lastPlayedBySeries.set(
+            item.SeriesId,
+            Math.max(lastPlayedBySeries.get(item.SeriesId) ?? 0, playedAt)
+        );
+    }
+
+    const seriesIds = Array.from(lastPlayedBySeries.keys()).slice(0, 20);
+    if (!seriesIds.length) return [];
+
+    const seriesResponse = await getLibraryApi(api).getItems(
+        {
+            userId,
+            ids: seriesIds,
+            fields: [ItemFields.PrimaryImageAspectRatio],
+            imageTypeLimit: 1,
+            enableImageTypes: [
+                ImageType.Primary,
+                ImageType.Backdrop,
+                ImageType.Thumb
+            ],
+            enableTotalRecordCount: false
+        },
+        { signal }
+    );
+
+    return (seriesResponse.data.Items ?? []).sort((a, b) => (
+        (lastPlayedBySeries.get(b.Id ?? '') ?? 0)
+        - (lastPlayedBySeries.get(a.Id ?? '') ?? 0)
+    ));
+};
+
+const fetchStartWatchingItems = async (
+    api: NonNullable<JellyfinApiContext['api']>,
+    userId: string,
+    parentId: ParentId,
+    signal?: AbortSignal
+) => {
+    const resumeResponse = await getLibraryApi(api).getResumeItems(
+        {
+            userId,
+            parentId: parentId ?? undefined,
+            mediaTypes: [MediaType.Video],
+            enableUserData: true,
+            enableImages: false,
+            enableTotalRecordCount: false,
+            limit: 100
+        },
+        { signal }
+    );
+
+    const inProgressSeries = new Set(
+        (resumeResponse.data.Items ?? [])
+            .map(item => item.SeriesId)
+            .filter((seriesId): seriesId is string => !!seriesId)
+    );
+
+    const seriesResponse = await getLibraryApi(api).getItems(
+        {
+            userId,
+            parentId: parentId ?? undefined,
+            includeItemTypes: [BaseItemKind.Series],
+            recursive: true,
+            sortBy: [ItemSortBy.DateCreated],
+            sortOrder: [SortOrder.Descending],
+            limit: 60,
+            fields: [
+                ItemFields.PrimaryImageAspectRatio,
+                ItemFields.MediaSourceCount
+            ],
+            enableUserData: true,
+            imageTypeLimit: 1,
+            enableImageTypes: [
+                ImageType.Primary,
+                ImageType.Backdrop,
+                ImageType.Thumb
+            ],
+            enableTotalRecordCount: false
+        },
+        { signal }
+    );
+
+    return (seriesResponse.data.Items ?? [])
+        .filter(item => !item.UserData?.Played && (!item.Id || !inProgressSeries.has(item.Id)))
+        .slice(0, 20);
 };
 
 const fetchGetSectionItems = async (
@@ -131,6 +253,24 @@ const fetchGetSectionItems = async (
                         }
                     )
                 ).data.Items;
+                break;
+            }
+            case SectionApiMethod.Rediscover: {
+                response = await fetchRediscoverItems(
+                    api,
+                    user.Id,
+                    parentId,
+                    options?.signal as AbortSignal | undefined
+                );
+                break;
+            }
+            case SectionApiMethod.StartWatching: {
+                response = await fetchStartWatchingItems(
+                    api,
+                    user.Id,
+                    parentId,
+                    options?.signal as AbortSignal | undefined
+                );
                 break;
             }
             case SectionApiMethod.ResumeItems: {

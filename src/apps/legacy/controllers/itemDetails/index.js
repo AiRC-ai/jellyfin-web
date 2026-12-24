@@ -43,6 +43,7 @@ import * as userSettings from 'scripts/settings/userSettings';
 import Dashboard from 'utils/dashboard';
 import Events from 'utils/events';
 import { getItemBackdropImageUrl } from 'lib/jellyfin-apiclient/utils/backdropImage';
+import watchlistButton from 'components/watchlist/watchlistButton';
 
 import 'elements/emby-itemscontainer/emby-itemscontainer';
 import 'elements/emby-checkbox/emby-checkbox';
@@ -585,6 +586,7 @@ function reloadFromItem(instance, page, params, item, user) {
     const canPlay = reloadPlayButtons(page, item);
 
     setTrailerButtonVisibility(page, item);
+    watchlistButton.bindButton(page, item);
 
     if (item.Type !== 'Program' || canPlay) {
         hideAll(page, 'mainDetailButtons', true);

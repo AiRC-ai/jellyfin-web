@@ -26,6 +26,8 @@ export enum SectionApiMethod {
     ResumeItems = 'resumeItems',
     LatestMedia = 'latestMedia',
     NextUp = 'nextUp',
+    Rediscover = 'rediscover',
+    StartWatching = 'startWatching',
     RecommendedPrograms = 'RecommendedPrograms',
     LiveTvPrograms = 'liveTvPrograms',
     Recordings = 'Recordings',
@@ -57,7 +59,9 @@ export enum SectionType {
     RecentlyPlayedMusicVideos = 'recentlyplayedmusicvideos',
     FrequentlyPlayedMusicVideos = 'frequentlyplayedmusicvideos',
     ContinueWatchingMixed = 'continuewatchingmixed',
-    LatestMixed = 'latestmixed'
+    LatestMixed = 'latestmixed',
+    Rediscover = 'rediscover',
+    StartWatching = 'startwatching'
 }
 
 export interface Section {

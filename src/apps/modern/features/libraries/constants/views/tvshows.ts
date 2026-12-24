@@ -41,7 +41,9 @@ const suggestionsTabContent: LibraryTabContent = {
         suggestionSections: [
             SectionType.ContinueWatchingEpisode,
             SectionType.LatestEpisode,
-            SectionType.NextUp
+            SectionType.NextUp,
+            SectionType.Rediscover,
+            SectionType.StartWatching
         ]
     }
 };

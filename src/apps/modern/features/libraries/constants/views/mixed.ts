@@ -19,7 +19,9 @@ const suggestionsTabContent: LibraryTabContent = {
         suggestionSections: [
             SectionType.ContinueWatchingMixed,
             SectionType.LatestMixed,
-            SectionType.NextUp
+            SectionType.NextUp,
+            SectionType.Rediscover,
+            SectionType.StartWatching
         ]
     }
 };

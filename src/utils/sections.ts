@@ -158,6 +158,28 @@ export const getSuggestionSections = (): Section[] => {
             }
         },
         {
+            name: 'Rediscover',
+            apiMethod: SectionApiMethod.Rediscover,
+            itemTypes: 'Series',
+            type: SectionType.Rediscover,
+            cardOptions: {
+                overlayPlayButton: true,
+                shape: CardShape.PortraitOverflow,
+                showYear: true
+            }
+        },
+        {
+            name: 'StartWatching',
+            apiMethod: SectionApiMethod.StartWatching,
+            itemTypes: 'Series',
+            type: SectionType.StartWatching,
+            cardOptions: {
+                overlayPlayButton: true,
+                shape: CardShape.PortraitOverflow,
+                showYear: true
+            }
+        },
+        {
             name: 'HeaderLatestMusic',
             apiMethod: SectionApiMethod.LatestMedia,
             itemTypes: 'Audio',

@@ -1,4 +1,5 @@
 import AccountCircle from '@mui/icons-material/AccountCircle';
+import Bookmark from '@mui/icons-material/Bookmark';
 import AppSettingsAlt from '@mui/icons-material/AppSettingsAlt';
 import Close from '@mui/icons-material/Close';
 import DnsIcon from '@mui/icons-material/Dns';
@@ -98,6 +99,18 @@ const AppUserMenu: FC<AppUserMenuProps> = ({
                 </ListItemIcon>
                 <ListItemText>
                     {globalize.translate('Profile')}
+                </ListItemText>
+            </MenuItem>
+            <MenuItem
+                component={Link}
+                to='/watchlist'
+                onClick={onMenuClose}
+            >
+                <ListItemIcon>
+                    <Bookmark />
+                </ListItemIcon>
+                <ListItemText>
+                    {globalize.translate('Watchlist')}
                 </ListItemText>
             </MenuItem>
             <MenuItem
