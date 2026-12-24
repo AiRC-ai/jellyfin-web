@@ -85,16 +85,25 @@ const getHintMeta = (hint: SearchHint) => (
 );
 
 const getHintImage = (api: ReturnType<typeof useApi>['api'], hint: SearchHint) => {
-    if (!api || !hint.Id) return undefined;
+    if (!api) return undefined;
 
-    const imageTag = hint.PrimaryImageTag ?? hint.ThumbImageTag;
-    if (!imageTag) return undefined;
+    if (hint.Id && hint.PrimaryImageTag) {
+        return getImageApi(api).getItemImageUrlById(hint.Id, ImageType.Primary, {
+            tag: hint.PrimaryImageTag,
+            maxWidth: 80,
+            maxHeight: 80
+        });
+    }
 
-    return getImageApi(api).getItemImageUrlById(hint.Id, ImageType.Primary, {
-        tag: imageTag,
-        maxWidth: 80,
-        maxHeight: 80
-    });
+    if (hint.ThumbImageItemId && hint.ThumbImageTag) {
+        return getImageApi(api).getItemImageUrlById(hint.ThumbImageItemId, ImageType.Thumb, {
+            tag: hint.ThumbImageTag,
+            maxWidth: 80,
+            maxHeight: 80
+        });
+    }
+
+    return undefined;
 };
 
 const SearchMenu = ({

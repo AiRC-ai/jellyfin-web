@@ -175,7 +175,7 @@ const StatusMenuContent = () => {
                         </Box>
                         <Stack spacing={1} sx={{ padding: '0.25em 1.5em 1em' }}>
                             {runningTasks.slice(0, 3).map(task => (
-                                <Box key={task.Id}>
+                                <Box key={task.Id ?? task.Name}>
                                     <Stack direction='row' alignItems='center' spacing={0.75}>
                                         <Sync fontSize='small' color='primary' />
                                         <Typography variant='body2' noWrap sx={{ flexGrow: 1 }}>
