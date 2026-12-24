@@ -1,7 +1,12 @@
 import type { SessionInfoDto } from '@jellyfin/sdk/lib/generated-client/models/session-info-dto';
 
 import playMethodHelper from 'components/playback/playMethodHelper';
-import getSessionStreamDetails, { formatBitrate, type SessionStreamDetails } from 'utils/sessionStreamDetails';
+import getSessionStreamDetails, {
+    formatBitrate,
+    getConnectionKind,
+    type ConnectionKind,
+    type SessionStreamDetails
+} from 'utils/sessionStreamDetails';
 
 export interface SessionSummaryItem {
     id: string
@@ -11,6 +16,7 @@ export interface SessionSummaryItem {
     device?: string | null
     method?: string | null
     isTranscode: boolean
+    connectionKind?: ConnectionKind
     bitrate: number
     details?: SessionStreamDetails
 }
@@ -21,8 +27,16 @@ export interface SessionsSummary {
     userCount: number
     directCount: number
     transcodeCount: number
+    localCount: number
+    remoteCount: number
+    unknownCount: number
+    localBitrate: number
+    remoteBitrate: number
+    unknownBitrate: number
     totalBitrate: number
     totalBitrateLabel?: string
+    localBitrateLabel?: string
+    remoteBitrateLabel?: string
 }
 
 const getSessionBitrate = (session: SessionInfoDto) => {
@@ -65,6 +79,7 @@ export const getSessionsSummary = (sessions: SessionInfoDto[] = []): SessionsSum
                 device: session.DeviceName,
                 method: details?.method ?? displayPlayMethod ?? undefined,
                 isTranscode: displayPlayMethod === 'Transcode',
+                connectionKind: getConnectionKind(session.RemoteEndPoint),
                 bitrate: getSessionBitrate(session),
                 details
             };
@@ -74,7 +89,13 @@ export const getSessionsSummary = (sessions: SessionInfoDto[] = []): SessionsSum
         item.session.UserId ?? item.session.UserName ?? item.session.DeviceId ?? item.id
     )));
     const transcodeCount = items.filter(item => item.isTranscode).length;
-    const totalBitrate = items.reduce((total, item) => total + item.bitrate, 0);
+    const localItems = items.filter(item => item.connectionKind === 'local' || item.connectionKind === 'proxy');
+    const remoteItems = items.filter(item => item.connectionKind === 'remote');
+    const unknownItems = items.filter(item => !item.connectionKind || item.connectionKind === 'unknown');
+    const localBitrate = localItems.reduce((total, item) => total + item.bitrate, 0);
+    const remoteBitrate = remoteItems.reduce((total, item) => total + item.bitrate, 0);
+    const unknownBitrate = unknownItems.reduce((total, item) => total + item.bitrate, 0);
+    const totalBitrate = localBitrate + remoteBitrate + unknownBitrate;
 
     return {
         items,
@@ -82,7 +103,15 @@ export const getSessionsSummary = (sessions: SessionInfoDto[] = []): SessionsSum
         userCount: userKeys.size,
         directCount: items.length - transcodeCount,
         transcodeCount,
+        localCount: localItems.length,
+        remoteCount: remoteItems.length,
+        unknownCount: unknownItems.length,
+        localBitrate,
+        remoteBitrate,
+        unknownBitrate,
         totalBitrate,
-        totalBitrateLabel: totalBitrate > 0 ? formatBitrate(totalBitrate) : undefined
+        totalBitrateLabel: totalBitrate > 0 ? formatBitrate(totalBitrate) : undefined,
+        localBitrateLabel: localBitrate > 0 ? formatBitrate(localBitrate) : undefined,
+        remoteBitrateLabel: remoteBitrate > 0 ? formatBitrate(remoteBitrate) : undefined
     };
 };

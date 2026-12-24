@@ -36,6 +36,7 @@
 }
 
 .homeSectionSkeletonImage {
+    position: relative;
     width: 100%;
     aspect-ratio: 16 / 9;
     border-radius: 0.5em;
@@ -48,6 +49,16 @@
         );
     background-size: 200% 100%;
     animation: homeSkeletonShimmer 1.6s ease-in-out infinite;
+}
+
+.homeSectionSkeletonBadge {
+    position: absolute;
+    bottom: 0.55em;
+    left: 0.55em;
+    width: 4.2em;
+    height: 1.1em;
+    border-radius: 0.3em;
+    background: rgba(255, 255, 255, 0.12);
 }
 
 .homeSectionSkeletonLine {

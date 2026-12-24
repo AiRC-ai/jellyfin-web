@@ -357,15 +357,20 @@ const getSectionsWithItems = async (
     const updatedSectionWithItems: SectionWithItems[] = [];
 
     for (const section of sections) {
-        const items = await fetchGetSectionItems(
-            currentApi, parentId, section, options
-        );
+        try {
+            const items = await fetchGetSectionItems(
+                currentApi, parentId, section, options
+            );
 
-        if (items && items.length > 0) {
-            updatedSectionWithItems.push({
-                section,
-                items
-            });
+            if (items && items.length > 0) {
+                updatedSectionWithItems.push({
+                    section,
+                    items
+                });
+            }
+        } catch (error) {
+            // One optional row (for example Rediscover) must not hide the rest of Suggestions.
+            console.warn('[sections] failed to load', section.type, error);
         }
     }
 

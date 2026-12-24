@@ -1,3 +1,5 @@
+import Cloud from '@mui/icons-material/Cloud';
+import Lan from '@mui/icons-material/Lan';
 import People from '@mui/icons-material/People';
 import PlayCircleOutline from '@mui/icons-material/PlayCircleOutline';
 import Speed from '@mui/icons-material/Speed';
@@ -58,13 +60,48 @@ const SessionsSummaryStrip = () => {
                             label={globalize.translate('LabelTranscodeStreams', summary.transcodeCount)}
                         />
                     )}
-                    {summary.totalBitrateLabel && (
+                    {summary.localCount > 0 && (
+                        <Chip
+                            size='small'
+                            color='success'
+                            variant='outlined'
+                            icon={<Lan />}
+                            label={globalize.translate('LabelLocalStreams', summary.localCount)}
+                        />
+                    )}
+                    {summary.remoteCount > 0 && (
+                        <Chip
+                            size='small'
+                            color='info'
+                            variant='outlined'
+                            icon={<Cloud />}
+                            label={globalize.translate('LabelRemoteStreams', summary.remoteCount)}
+                        />
+                    )}
+                    {summary.localBitrateLabel && (
+                        <Chip
+                            size='small'
+                            color='success'
+                            variant='outlined'
+                            icon={<Speed />}
+                            label={globalize.translate('LabelLocalBandwidth', summary.localBitrateLabel)}
+                        />
+                    )}
+                    {summary.remoteBitrateLabel && (
                         <Chip
                             size='small'
                             color='info'
                             variant='outlined'
                             icon={<Speed />}
-                            label={globalize.translate('LabelTotalBitrate', summary.totalBitrateLabel)}
+                            label={globalize.translate('LabelRemoteBandwidth', summary.remoteBitrateLabel)}
+                        />
+                    )}
+                    {summary.unknownCount > 0 && (
+                        <Chip
+                            size='small'
+                            variant='outlined'
+                            icon={<Speed />}
+                            label={globalize.translate('LabelUnknownStreams', summary.unknownCount)}
                         />
                     )}
                 </>

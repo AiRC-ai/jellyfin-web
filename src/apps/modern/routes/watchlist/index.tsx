@@ -4,6 +4,7 @@ import { ItemFields } from '@jellyfin/sdk/lib/generated-client/models/item-field
 import { getLibraryApi } from '@jellyfin/sdk/lib/utils/api/library-api';
 import { useQuery } from '@tanstack/react-query';
 import Box from '@mui/material/Box';
+import Typography from '@mui/material/Typography';
 import React, { useMemo } from 'react';
 
 import { CardShape } from 'components/cardbuilder/utils/shape';
@@ -78,6 +79,13 @@ const WatchlistPage = () => {
             className='mainAnimatedPage libraryPage allLibraryPage'
         >
             <Box className='content-primary'>
+                <Typography
+                    variant='body2'
+                    color='text.secondary'
+                    sx={{ padding: '0.5em 0.75em 0' }}
+                >
+                    {globalize.translate('LabelWatchlistHelp')}
+                </Typography>
                 {content}
             </Box>
         </Page>

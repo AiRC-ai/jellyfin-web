@@ -70,7 +70,7 @@ function getNextUpItemsHtmlFn(
             centerText: !cardLayout,
             allowBottomPadding: !enableOverflow,
             cardLayout: cardLayout,
-            showRuntime: true
+            showTimeLeftBadge: true
         });
     };
 }

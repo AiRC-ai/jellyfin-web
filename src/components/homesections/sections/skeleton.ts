@@ -7,7 +7,9 @@ export const getHomeSectionSkeletonHtml = (count = 6) => {
 
     for (let i = 0; i < count; i++) {
         html += '<div class="homeSectionSkeletonCard" aria-hidden="true">'
-            + '<div class="homeSectionSkeletonImage"></div>'
+            + '<div class="homeSectionSkeletonImage">'
+            + '<div class="homeSectionSkeletonBadge"></div>'
+            + '</div>'
             + '<div class="homeSectionSkeletonLine"></div>'
             + '<div class="homeSectionSkeletonLine homeSectionSkeletonLine-short"></div>'
             + '</div>';

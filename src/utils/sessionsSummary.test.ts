@@ -36,6 +36,7 @@ describe('getSessionsSummary', () => {
                 Id: 'direct',
                 UserId: 'user-a',
                 UserName: 'Alice',
+                RemoteEndPoint: '192.168.1.10',
                 NowPlayingItem: {
                     Id: 'movie',
                     Name: 'Movie',
@@ -47,6 +48,7 @@ describe('getSessionsSummary', () => {
                 Id: 'transcode',
                 UserId: 'user-b',
                 UserName: 'Bob',
+                RemoteEndPoint: '203.0.113.8',
                 PlayState: {
                     PlayMethod: 'Transcode'
                 },
@@ -67,6 +69,7 @@ describe('getSessionsSummary', () => {
                 Id: 'audio',
                 UserId: 'user-a',
                 UserName: 'Alice',
+                RemoteEndPoint: '10.0.0.5',
                 NowPlayingItem: {
                     Id: 'track',
                     Name: 'Song',
@@ -86,8 +89,15 @@ describe('getSessionsSummary', () => {
         expect(summary.userCount).toBe(2);
         expect(summary.directCount).toBe(2);
         expect(summary.transcodeCount).toBe(1);
+        expect(summary.localCount).toBe(2);
+        expect(summary.remoteCount).toBe(1);
+        expect(summary.unknownCount).toBe(0);
+        expect(summary.localBitrate).toBe(5320000);
+        expect(summary.remoteBitrate).toBe(8000000);
         expect(summary.totalBitrate).toBe(13320000);
         expect(summary.totalBitrateLabel).toBe('13.32 Mbps');
+        expect(summary.localBitrateLabel).toBe('5.32 Mbps');
+        expect(summary.remoteBitrateLabel).toBe('8.00 Mbps');
         expect(summary.items.map(item => item.title)).toEqual([
             'Movie',
             'Show — Pilot',
@@ -102,8 +112,16 @@ describe('getSessionsSummary', () => {
             userCount: 0,
             directCount: 0,
             transcodeCount: 0,
+            localCount: 0,
+            remoteCount: 0,
+            unknownCount: 0,
+            localBitrate: 0,
+            remoteBitrate: 0,
+            unknownBitrate: 0,
             totalBitrate: 0,
-            totalBitrateLabel: undefined
+            totalBitrateLabel: undefined,
+            localBitrateLabel: undefined,
+            remoteBitrateLabel: undefined
         });
     });
 });

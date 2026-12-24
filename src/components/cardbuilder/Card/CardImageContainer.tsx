@@ -1,8 +1,13 @@
-import React, { type FC } from 'react';
+import Schedule from '@mui/icons-material/Schedule';
 import Box from '@mui/material/Box';
 import classNames from 'classnames';
+import React, { type FC } from 'react';
+
 import useIndicator from 'components/indicators/useIndicator';
 import RefreshIndicator from 'elements/emby-itemrefreshindicator/RefreshIndicator';
+import globalize from 'lib/globalize';
+import { formatDurationShort } from 'utils/duration';
+
 import Media from '../../common/Media';
 import CardInnerFooter from './CardInnerFooter';
 
@@ -19,6 +24,18 @@ interface CardImageContainerProps {
     blurhash: string | undefined;
     forceName: boolean;
 }
+
+const CardTimeLeftBadge: FC<{ item: ItemDto }> = ({ item }) => {
+    const remaining = (item.RunTimeTicks ?? 0) - (item.UserData?.PlaybackPositionTicks ?? 0);
+    if (remaining <= 0) return null;
+
+    return (
+        <Box className='cardOverlayBadge'>
+            <Schedule sx={{ fontSize: '1em' }} />
+            {globalize.translate('LabelTimeLeft', formatDurationShort(remaining))}
+        </Box>
+    );
+};
 
 const CardImageContainer: FC<CardImageContainerProps> = ({
     item,
@@ -62,6 +79,8 @@ const CardImageContainer: FC<CardImageContainerProps> = ({
             )}
 
             <Media item={item} imgUrl={imgUrl} blurhash={blurhash} imageType={cardOptions.imageType} />
+
+            {cardOptions.showTimeLeftBadge && <CardTimeLeftBadge item={item} />}
 
             {overlayText && (
                 <CardInnerFooter

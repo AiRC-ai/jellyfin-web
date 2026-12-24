@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
     getWatchlistIds,
@@ -7,9 +7,25 @@ import {
     toggleWatchlist
 } from './watchlist';
 
+const storage = new Map<string, string>();
+const localStorageMock = {
+    getItem: (key: string) => storage.get(key) ?? null,
+    setItem: (key: string, value: string) => storage.set(key, value),
+    removeItem: (key: string) => storage.delete(key),
+    clear: () => storage.clear(),
+    key: (index: number) => Array.from(storage.keys())[index] ?? null,
+    get length() {
+        return storage.size;
+    }
+};
+
 describe('watchlist storage', () => {
     beforeEach(() => {
-        localStorage.clear();
+        storage.clear();
+        vi.stubGlobal('localStorage', localStorageMock);
+        vi.stubGlobal('window', {
+            dispatchEvent: vi.fn()
+        });
     });
 
     it('adds items to the front and reports membership', () => {

@@ -1,7 +1,10 @@
+import { ImageType } from '@jellyfin/sdk/lib/generated-client/models/image-type';
 import { TaskState } from '@jellyfin/sdk/lib/generated-client/models/task-state';
+import { getImageApi } from '@jellyfin/sdk/lib/utils/api/image-api';
 import Insights from '@mui/icons-material/Insights';
 import PlayCircleOutline from '@mui/icons-material/PlayCircleOutline';
 import Sync from '@mui/icons-material/Sync';
+import Avatar from '@mui/material/Avatar';
 import Badge from '@mui/material/Badge';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
@@ -23,12 +26,13 @@ import useLiveSessions from 'hooks/api/useLiveSessions';
 import useLiveTasks from 'hooks/api/useLiveTasks';
 import { useApi } from 'hooks/useApi';
 import globalize from 'lib/globalize';
-import { getSessionsSummary } from 'utils/sessionsSummary';
+import { getSessionsSummary, type SessionSummaryItem } from 'utils/sessionsSummary';
 
 export const ID = 'app-status-menu';
 
 const StatusMenuContent = () => {
     const navigate = useNavigate();
+    const { api } = useApi();
     const { data: sessions } = useLiveSessions();
     const { data: tasks } = useLiveTasks({ isHidden: false });
     const [ anchorEl, setAnchorEl ] = useState<null | HTMLElement>(null);
@@ -55,6 +59,36 @@ const StatusMenuContent = () => {
     }, [ navigate, onClose ]);
 
     const hasActivity = summary.streamCount > 0 || runningTasks.length > 0;
+
+    const getPoster = (item: SessionSummaryItem) => {
+        const nowPlaying = item.session.NowPlayingItem;
+        if (!api || !nowPlaying) return undefined;
+
+        let imageId;
+        let imageTag;
+
+        if (nowPlaying.ImageTags?.Primary) {
+            imageId = nowPlaying.Id;
+            imageTag = nowPlaying.ImageTags.Primary;
+        } else if (nowPlaying.SeriesPrimaryImageTag) {
+            imageId = nowPlaying.SeriesId;
+            imageTag = nowPlaying.SeriesPrimaryImageTag;
+        } else if (nowPlaying.AlbumPrimaryImageTag) {
+            imageId = nowPlaying.AlbumId;
+            imageTag = nowPlaying.AlbumPrimaryImageTag;
+        } else if (nowPlaying.ParentPrimaryImageTag) {
+            imageId = nowPlaying.ParentPrimaryImageItemId;
+            imageTag = nowPlaying.ParentPrimaryImageTag;
+        }
+
+        if (!imageId || !imageTag) return undefined;
+
+        return getImageApi(api).getItemImageUrlById(imageId, ImageType.Primary, {
+            tag: imageTag,
+            maxWidth: 80,
+            maxHeight: 120
+        });
+    };
 
     return (
         <>
@@ -134,8 +168,22 @@ const StatusMenuContent = () => {
                                 key={item.id}
                                 onClick={onOpenDashboard}
                             >
-                                <ListItemIcon sx={{ minWidth: 34 }}>
-                                    <PlayCircleOutline color={item.isTranscode ? 'warning' : 'success'} />
+                                <ListItemIcon sx={{ minWidth: 46 }}>
+                                    <Avatar
+                                        variant='rounded'
+                                        src={getPoster(item)}
+                                        alt=''
+                                        sx={{
+                                            width: 34,
+                                            height: 50,
+                                            bgcolor: 'action.selected'
+                                        }}
+                                    >
+                                        <PlayCircleOutline
+                                            fontSize='small'
+                                            color={item.isTranscode ? 'warning' : 'success'}
+                                        />
+                                    </Avatar>
                                 </ListItemIcon>
                                 <ListItemText
                                     primary={item.title}

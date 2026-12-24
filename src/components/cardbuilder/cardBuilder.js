@@ -41,6 +41,7 @@ import {
     resolveMixedShapeByAspectRatio
 } from './utils/builder';
 import { getBackdropShape, getPortraitShape, getSquareShape } from './utils/shape';
+import { formatDurationShort } from 'utils/duration';
 import { getCardImageUrl } from './utils/url';
 
 const enableFocusTransform = !browser.slow && !browser.edge;
@@ -366,6 +367,19 @@ function getPeopleRoleOrTypeLabel({ Type, Role }) {
  * @param {Object} urls - Various urls for the footer
  * @returns {string} HTML markup of the card's footer text element.
  */
+function getTimeLeftBadgeHtml(item) {
+    if (!item.RunTimeTicks) return '';
+
+    const position = item.UserData?.PlaybackPositionTicks || 0;
+    const remaining = item.RunTimeTicks - position;
+    if (remaining <= 0) return '';
+
+    return '<div class="cardOverlayBadge">'
+        + '<span class="material-icons" aria-hidden="true">schedule</span>'
+        + escapeHtml(globalize.translate('LabelTimeLeft', formatDurationShort(remaining)))
+        + '</div>';
+}
+
 function getCardFooterText(item, apiClient, options, footerClass, progressHtml, flags, urls) {
     item = item.ProgramInfo || item;
     let html = '';
@@ -925,6 +939,10 @@ function buildCard(index, item, apiClient, options) {
 
     if (!imgUrl) {
         cardImageContainerOpen += getDefaultText(item, options);
+    }
+
+    if (options.showTimeLeftBadge) {
+        cardImageContainerOpen += getTimeLeftBadgeHtml(item);
     }
 
     const tagName = layoutManager.tv && !overlayButtons ? 'button' : 'div';
