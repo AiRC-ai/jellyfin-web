@@ -6,6 +6,7 @@ import { AdapterDateFns } from '@mui/x-date-pickers/AdapterDateFns';
 import React, { FC, StrictMode, useCallback, useEffect, useState } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 
+import UserViewNav from 'apps/modern/components/AppToolbar/userViews/UserViewNav';
 import AppBody from 'components/AppBody';
 import OffsetAppBar from 'components/OffsetAppBar';
 import AppToolbar from 'components/toolbar/AppToolbar';
@@ -80,9 +81,9 @@ export const Component: FC = () => {
                             }
                             className='dashboard-appBar'
                         >
-                            {isMetadataManager && (
-                                <ServerButton />
-                            )}
+                            <ServerButton />
+
+                            {isMediumScreen && <UserViewNav />}
 
                             <AppTabs isDrawerOpen={isDrawerOpen} />
                         </AppToolbar>
