@@ -75,7 +75,7 @@ function getItemsToResumeHtmlFn(
             allowBottomPadding: false,
             cardLayout: cardLayout,
             showYear: true,
-            lines: 2,
+            lines: 3,
             textLines: (item: ItemDto) => {
                 const position = item.UserData?.PlaybackPositionTicks ?? 0;
                 const runtime = item.RunTimeTicks ?? 0;
