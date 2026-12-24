@@ -9,10 +9,13 @@ import cardBuilder from 'components/cardbuilder/cardBuilder';
 import { getBackdropShape, getPortraitShape } from 'components/cardbuilder/utils/shape';
 import globalize from 'lib/globalize';
 import ServerConnections from 'lib/jellyfin-apiclient/ServerConnections';
+import datetime from 'scripts/datetime';
 import { queryClient } from 'utils/query/queryClient';
 import type { UserSettings } from 'scripts/settings/userSettings';
+import type { ItemDto } from 'types/base/models/item-dto';
 
 import type { SectionContainerElement, SectionOptions } from './section';
+import { getHomeSectionSkeletonHtml } from './skeleton';
 
 const dataMonitorHints: Record<string, string> = {
     Audio: 'audioplayback,markplayed',
@@ -72,7 +75,18 @@ function getItemsToResumeHtmlFn(
             allowBottomPadding: false,
             cardLayout: cardLayout,
             showYear: true,
-            lines: 2
+            lines: 2,
+            textLines: (item: ItemDto) => {
+                const position = item.UserData?.PlaybackPositionTicks ?? 0;
+                const runtime = item.RunTimeTicks ?? 0;
+
+                if (!position || !runtime || runtime <= position) return [];
+
+                return [globalize.translate(
+                    'LabelTimeLeft',
+                    datetime.getDisplayRunningTime(runtime - position)
+                )];
+            }
         });
     };
 }
@@ -102,11 +116,11 @@ export function loadResume(
     }
     html += '</div>';
 
-    elem.classList.add('hide');
     elem.innerHTML = html;
 
     const itemsContainer: SectionContainerElement | null = elem.querySelector('.itemsContainer');
     if (!itemsContainer) return;
+    itemsContainer.innerHTML = getHomeSectionSkeletonHtml(options.enableOverflow ? 6 : 8);
     itemsContainer.fetchData = getItemsToResumeFn(apiClient, mediaType, options);
     itemsContainer.getItemsHtml = getItemsToResumeHtmlFn(userSettings.useEpisodeImagesInNextUpAndResume(), mediaType, options);
     itemsContainer.parentContainer = elem;
