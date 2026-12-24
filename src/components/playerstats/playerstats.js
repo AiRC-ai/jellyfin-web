@@ -1,13 +1,17 @@
+import escapeHtml from 'escape-html';
 import { PluginType } from 'constants/pluginType';
 import globalize from 'lib/globalize';
 import { ServerConnections } from 'lib/jellyfin-apiclient';
 import Events from 'utils/events';
 import { getReadableSize } from 'utils/file';
+import getSessionStreamDetails from 'utils/sessionStreamDetails';
 
 import layoutManager from '../layoutManager';
 import { playbackManager } from '../playback/playbackmanager';
 import playMethodHelper from '../playback/playMethodHelper';
 import { pluginManager } from '../pluginManager';
+import toast from '../toast/toast';
+import { formatPlaybackInfoText } from './playbackInfo';
 
 import 'elements/emby-button/paper-icon-button-light';
 
@@ -51,8 +55,59 @@ function onCloseButtonClick() {
     this.enabled(false);
 }
 
-function renderStats(elem, categories) {
-    elem.querySelector('.playerStats-stats').innerHTML = categories.map(function (category) {
+function renderTrack(track) {
+    const target = track.target ? (
+        '<span class="playerStats-trackArrow" aria-hidden="true">→</span>'
+        + '<span class="playerStats-trackValueTarget">' + escapeHtml(track.target) + '</span>'
+    ) : '';
+    const icon = track.kind === 'video' ? 'movie' : 'graphic_eq';
+
+    return '<div class="playerStats-track">'
+        + '<div class="playerStats-trackHead">'
+        + '<span class="material-icons playerStats-trackIcon" aria-hidden="true">' + icon + '</span>'
+        + '<span class="playerStats-trackLabel">' + escapeHtml(track.label) + '</span>'
+        + '<span class="playerStats-mode playerStats-mode-' + track.modeKind + '">' + escapeHtml(track.mode) + '</span>'
+        + '</div>'
+        + '<div class="playerStats-trackValues">'
+        + '<span class="playerStats-trackValue">' + escapeHtml(track.source) + '</span>'
+        + target
+        + '</div>'
+        + '</div>';
+}
+
+function renderDetails(details) {
+    let connection = '';
+
+    if (details.connection) {
+        const endpoint = details.endpoint ? ' · ' + escapeHtml(details.endpoint) : '';
+        connection = '<div class="playerStats-connection">'
+            + '<span class="material-icons" aria-hidden="true">router</span>'
+            + '<span>' + escapeHtml(details.connection) + endpoint + '</span>'
+            + '</div>';
+    }
+
+    return '<div class="playerStats-details">'
+        + '<div class="playerStats-detailsHeader">'
+        + '<div class="playerStats-method"><span class="playerStats-liveDot" aria-hidden="true"></span>'
+        + escapeHtml(details.method)
+        + '</div>'
+        + '<button type="button" class="playerStats-copyButton">'
+        + escapeHtml(globalize.translate('Copy'))
+        + '</button>'
+        + '</div>'
+        + connection
+        + (details.video ? renderTrack(details.video) : '')
+        + (details.audio ? renderTrack(details.audio) : '')
+        + (details.meta.length ? (
+            '<div class="playerStats-meta">'
+            + details.meta.map(escapeHtml).join(' · ')
+            + '</div>'
+        ) : '')
+        + '</div>';
+}
+
+function renderCategories(categories) {
+    return categories.map(function (category) {
         let categoryHtml = '';
 
         const stats = category.stats;
@@ -89,6 +144,69 @@ function renderStats(elem, categories) {
 
         return categoryHtml;
     }).join('');
+}
+
+function copyDetails(container, details, categories) {
+    const copyButton = container.querySelector('.playerStats-copyButton');
+    const text = formatPlaybackInfoText(details, categories);
+
+    const onCopied = function () {
+        if (!copyButton) return;
+        copyButton.textContent = globalize.translate('Copied');
+        setTimeout(function () {
+            copyButton.textContent = globalize.translate('Copy');
+        }, 1500);
+    };
+
+    const onFailed = function () {
+        toast(globalize.translate('CopyFailed'));
+    };
+
+    if (navigator.clipboard?.writeText) {
+        navigator.clipboard.writeText(text).then(onCopied, onFailed);
+        return;
+    }
+
+    const textarea = document.createElement('textarea');
+    textarea.value = text;
+    textarea.style.position = 'fixed';
+    textarea.style.opacity = '0';
+    document.body.appendChild(textarea);
+    textarea.select();
+
+    try {
+        // eslint-disable-next-line @typescript-eslint/no-deprecated
+        document.execCommand('copy');
+        onCopied();
+    } catch {
+        onFailed();
+    }
+
+    document.body.removeChild(textarea);
+}
+
+function renderStats(elem, stats) {
+    const categories = stats.categories || [];
+    const details = stats.details;
+    const container = elem.querySelector('.playerStats-stats');
+
+    let html = '';
+    if (details) {
+        html += renderDetails(details);
+    }
+
+    html += '<details class="playerStats-advanced"' + (details ? '' : ' open') + '>';
+    html += '<summary>' + escapeHtml(globalize.translate('TabAdvanced')) + '</summary>';
+    html += renderCategories(categories);
+    html += '</details>';
+
+    container.innerHTML = html;
+
+    if (details) {
+        container.querySelector('.playerStats-copyButton')?.addEventListener('click', function () {
+            copyDetails(container, details, categories);
+        });
+    }
 }
 
 function getSession(instance, player) {
@@ -443,7 +561,10 @@ function getStats(instance, player) {
             });
         }
 
-        return Promise.resolve(categories);
+        return Promise.resolve({
+            categories,
+            details: getSessionStreamDetails(session)
+        });
     });
 }
 
@@ -507,6 +628,7 @@ class PlayerStats {
         if (enabled) {
             this.element.classList.remove('hide');
             bindEvents(this, options.player);
+            renderPlayerStats(this, options.player);
         } else {
             this.element.classList.add('hide');
             unbindEvents(this, options.player);

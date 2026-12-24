@@ -1799,6 +1799,7 @@ export default function (view) {
     view.querySelector('.btnAirPlay').addEventListener('click', function () {
         playbackManager.toggleAirPlay(currentPlayer);
     });
+    view.querySelector('.btnPlaybackInfo').addEventListener('click', toggleStats);
     view.querySelector('.btnVideoOsdSettings').addEventListener('click', onSettingsButtonClick);
     view.addEventListener('viewhide', function () {
         clearHideAnimationEventListeners(headerElement);
