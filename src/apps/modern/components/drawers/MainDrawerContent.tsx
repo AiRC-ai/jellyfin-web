@@ -32,6 +32,7 @@ const MainDrawerContent = () => {
     const webConfig = useWebConfig();
 
     const isHomeSelected = location.pathname === '/home' && (!location.search || location.search === '?tab=0');
+    const isWatchlistSelected = location.pathname === '/watchlist';
 
     return (
         <>
@@ -57,7 +58,7 @@ const MainDrawerContent = () => {
                     </ListItemLink>
                 </ListItem>
                 <ListItem disablePadding>
-                    <ListItemLink to='/watchlist'>
+                    <ListItemLink to='/watchlist' selected={isWatchlistSelected}>
                         <ListItemIcon>
                             <Bookmark />
                         </ListItemIcon>
